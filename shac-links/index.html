@@ -31,6 +31,7 @@
   --navy-raised: #122138;
   --navy-mid: #1b2e4b;
   --teal: #00a896;
+  --gold: #c9a843;
   --cream: #f8f7f4;
   --paper: #fcfbf9;
   --cream-sunk: #eae9e8;
@@ -91,79 +92,122 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .hairs line { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .hairs .t { stroke: var(--teal); opacity: .35; }
 
-/* ======================= intro: automatic glass doors ======================= */
-#intro { position: fixed; inset: 0; z-index: 10; color: var(--cream); cursor: pointer; overflow: hidden; }
-#intro.gone { visibility: hidden; pointer-events: none; }
-
-.transom {
-  position: absolute; inset: 0 0 auto 0; z-index: 3;
-  height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 22px 0;
-  display: flex; align-items: center; justify-content: space-between;
-  background: var(--navy); border-bottom: 1px solid rgba(248, 247, 244, .1);
-  font-size: .82rem; color: rgba(248, 247, 244, .6);
-  transition: transform .9s var(--ease-io) .35s;
+/* ======================= intro: patient file ======================= */
+#intro {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden;
+  background: var(--navy); color: var(--cream);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+  padding: max(56px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  transition: opacity .6s var(--ease), visibility 0s linear .6s;
 }
-.transom .sensor { display: flex; align-items: center; gap: 8px; direction: ltr; }
-.transom .sensor i { width: 7px; height: 7px; border-radius: 50%; background: #e05a4a; box-shadow: 0 0 0 3px rgba(224, 90, 74, .18); animation: idle 2.4s ease-in-out infinite; }
-@keyframes idle { 50% { opacity: .35; } }
-#intro.open .transom { transform: translateY(-101%); }
-#intro.open .transom .sensor i { background: var(--teal); box-shadow: 0 0 0 3px rgba(0, 168, 150, .25); animation: none; }
+#intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+#intro .hairs { position: absolute; }
+#intro .hairs line { stroke: rgba(248, 247, 244, .07); }
+#intro .hairs .t { stroke: var(--teal); opacity: .5; }
 
-.doors { position: absolute; inset: calc(64px + env(safe-area-inset-top)) 0 0 0; display: flex; direction: ltr; }
-.door {
-  position: relative; width: 50%; height: 100%; overflow: hidden;
-  background: rgba(10, 22, 40, .93);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
-  transition: transform 1.25s cubic-bezier(.65, 0, .35, 1) .3s;
+.folder {
+  --w: min(318px, 82vw);
+  position: relative; width: var(--w); aspect-ratio: 3 / 4; perspective: 1800px;
+  cursor: pointer; z-index: 1;
+  animation: arrive 1s var(--ease) .1s backwards;
+  transition: transform 1s var(--ease-io);
 }
-.door.l { border-right: 1px solid rgba(0, 0, 0, .55); }
-.door.r { border-left: 1px solid rgba(0, 0, 0, .55); }
-.door::before { /* aluminium frame + rubber seal on the meeting edge */
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  border: 1px solid rgba(248, 247, 244, .1);
+@keyframes arrive { from { opacity: 0; transform: translateY(40px) rotate(-2deg); } }
+.folder::after { content: ""; position: absolute; inset: 6% 4% -3%; background: rgba(0, 0, 0, .55); filter: blur(26px); z-index: -2; border-radius: 10px; }
+
+/* back panel with its tab, and the chart sheet clipped inside */
+.back { position: absolute; inset: 0; border-radius: 3px 3px 6px 6px; background: linear-gradient(180deg, #d6cbb1, #cfc3a7); z-index: -1; }
+.tab { position: absolute; top: -26px; left: 22px; height: 28px; padding: 0 16px; border-radius: 8px 8px 0 0;
+  display: flex; align-items: center; background: #d6cbb1; color: var(--navy); font-size: .78rem; font-weight: 900; direction: ltr; letter-spacing: .04em; }
+.sheet {
+  position: absolute; inset: 16px 14px 14px 16px; background: var(--paper); color: var(--navy);
+  padding: 30px 20px 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); overflow: hidden;
+  display: flex; flex-direction: column;
 }
-.door.l::after, .door.r::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; z-index: 2; background: linear-gradient(90deg, rgba(248, 247, 244, .07), rgba(0, 0, 0, .25)); }
-.door.l::after { right: 0; } .door.r::after { left: 0; transform: scaleX(-1); }
-#intro.open .door.l { transform: translateX(-101%); }
-#intro.open .door.r { transform: translateX(101%); }
-
-/* each door carries its half of one shared face, so the logo splits at the seam */
-.face { position: absolute; top: 0; bottom: 0; width: 200%; direction: rtl; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.door.l .face { left: 0; } .door.r .face { right: 0; }
-.face .glare { position: absolute; inset: 0; width: 100%; height: 100%; }
-.face .glare line { stroke: rgba(248, 247, 244, .06); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.face .glare .t { stroke: var(--teal); opacity: .45; }
-.face .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(248, 247, 244, .045) 34%, transparent 46%, transparent 62%, rgba(248, 247, 244, .03) 70%, transparent 78%); }
-.face .logo { position: relative; width: min(52vw, 220px); color: var(--cream); margin-top: -8vh; }
-.face .band { position: relative; width: calc(100% - 48px); display: grid; gap: 6px; margin-top: clamp(36px, 7vh, 64px); }
-.face .band i { display: block; height: 1px; background: rgba(248, 247, 244, .3); }
-.face .band i:nth-child(2) { opacity: .7; } .face .band i:nth-child(3) { opacity: .45; }
-.face .slogan { position: relative; margin: 18px 0 0; font-family: var(--serif); font-weight: 900; font-size: clamp(1.25rem, 5.6vw, 1.7rem); line-height: 1.4; }
-.face .values { position: relative; margin: 6px 0 0; font-size: .85rem; color: rgba(248, 247, 244, .55); }
-.face .values b { font-weight: 400; color: var(--teal); padding-inline: .35em; }
-
-.prompt {
-  all: unset; z-index: 4; position: absolute; left: 50%; bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); transform: translateX(-50%);
-  box-sizing: border-box; cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 12px;
-  background: var(--cream); color: var(--navy); border-radius: 999px;
-  padding: 13px 26px 12px; font-family: var(--sans); font-weight: 900; font-size: 1rem;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
-  transition: opacity .3s, transform .3s var(--ease);
+.sheet::before, .sheet::after { /* two-prong chart fastener */
+  content: ""; position: absolute; top: 10px; width: 34px; height: 7px; border-radius: 4px;
+  background: linear-gradient(180deg, #c9ccd1, #9aa0a8); box-shadow: 0 1px 1px rgba(0, 0, 0, .25);
 }
-.prompt svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.prompt::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid rgba(248, 247, 244, .55); animation: ring 2.4s var(--ease) 1s infinite; pointer-events: none; }
-@keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.18, 1.55); opacity: 0; } }
-.prompt:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
-@media (hover: hover) { .prompt:hover { background: var(--teal); } }
-#intro.open .prompt { opacity: 0; transform: translateX(-50%) translateY(8px); }
-.threshold { position: absolute; z-index: 3; inset: auto 0 0 0; height: 4px; background: linear-gradient(180deg, rgba(248, 247, 244, .12), rgba(248, 247, 244, .03)); transition: opacity .4s .3s; }
-#intro.open .threshold { opacity: 0; }
+.sheet::before { right: 30%; } .sheet::after { left: 30%; }
+.sheet .s-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--navy); }
+.sheet .s-head .logo { width: 64px; color: var(--navy); }
+.sheet .s-head b { font-weight: 900; font-size: .8rem; }
+.sheet .s-head b span { font-family: var(--serif); font-size: 1.1rem; direction: ltr; display: inline-block; margin-inline-start: 4px; }
+.sheet h3 { margin: 14px 0 6px; font-size: .74rem; font-weight: 400; color: var(--slate); }
+.sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .78rem; }
+.sheet li { display: flex; align-items: baseline; gap: 6px; }
+.sheet li::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted rgba(10, 22, 40, .3); }
+.sheet .s-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(10, 22, 40, .14); display: flex; justify-content: space-between; align-items: baseline; font-size: .7rem; color: var(--slate); }
+.sheet .s-foot q { quotes: none; font-family: var(--serif); font-weight: 900; font-size: .86rem; color: var(--navy); }
+.sheet li span { order: 3; direction: ltr; color: var(--slate); font-variant-numeric: tabular-nums; }
 
-/* walking in: the page settles forward as the doors part */
-.page { transition: transform 1.4s cubic-bezier(.22, .61, .36, 1) .35s; }
-html:not(.entered) .page { transform: scale(.94); }
-html.no-intro .page { transform: none; }
+/* the cover swings open on its spine (right edge, the way an Arabic file opens) */
+.cover { position: absolute; inset: 0; transform-origin: right center; transform-style: preserve-3d; transition: transform 1.05s cubic-bezier(.6, .04, .25, 1); }
+.cover > div { position: absolute; inset: 0; border-radius: 3px 3px 6px 6px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cover .inside { transform: rotateY(180deg); background: linear-gradient(90deg, #e3d9c2, #ddd2b8); }
+.cover .front {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .06), transparent 8%),
+    linear-gradient(180deg, #ece3cd, #e5dbc2);
+  color: var(--navy); padding: 24px 22px 20px 26px;
+  display: flex; flex-direction: column;
+}
+.front .crease { position: absolute; top: 0; bottom: 0; right: 14px; width: 1px; background: rgba(10, 22, 40, .12); box-shadow: 1px 0 0 rgba(255, 255, 255, .35); }
+.front .top { display: flex; justify-content: space-between; align-items: flex-start; padding-inline-end: 10px; }
+.front .top .logo { width: 104px; color: var(--navy); }
+.front .top small { font-size: .7rem; color: rgba(10, 22, 40, .6); line-height: 1.5; text-align: left; }
+.label {
+  position: relative; margin-top: auto; margin-inline-end: 10px;
+  background: #fdfcf8; border: 1px solid rgba(10, 22, 40, .18); border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(10, 22, 40, .06);
+}
+.label .no { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 8px; border-bottom: 1.5px solid var(--navy); }
+.label .no span { font-size: .78rem; font-weight: 900; }
+.label .no b { font-family: var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; direction: ltr; }
+.label dl { margin: 0; }
+.label dl div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 14px; border-bottom: 1px solid rgba(10, 22, 40, .1); font-size: .78rem; }
+.label dl div:last-child { border-bottom: 0; }
+.label dt { color: var(--slate); }
+.label dd { margin: 0; font-weight: 900; }
+.label dd.ltr { direction: ltr; font-weight: 400; font-variant-numeric: tabular-nums; }
+.stamp { position: absolute; left: -2px; bottom: -84px; width: 82px; height: 82px; transform: rotate(-14deg); color: var(--teal); opacity: .88; mix-blend-mode: multiply; pointer-events: none; }
+.stamp text { font-family: var(--sans); font-weight: 900; fill: currentColor; }
+.front .motto { margin: 30px 0 0; padding-inline-end: 10px; font-family: var(--serif); font-weight: 900; font-size: 1.02rem; text-align: right; }
+.codes { position: absolute; left: -4px; top: 92px; display: grid; gap: 3px; } /* colour-coded record digits on the open edge */
+.codes i { display: grid; place-items: center; width: 24px; height: 30px; border-radius: 0 3px 3px 0; font-style: normal; font-weight: 900; font-size: .82rem; color: var(--navy); direction: ltr; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.codes i:nth-child(1), .codes i:nth-child(3) { background: var(--teal); color: #fff; }
+.codes i:nth-child(2) { background: var(--gold); }
+
+@media (hover: hover) { .folder:hover .cover { transform: rotateY(-9deg); } }
+#intro.peek .cover { transform: rotateY(-18deg); transition-duration: .6s; }
+#intro.open .cover { transform: rotateY(-172deg); }
+#intro.zoom .folder { transform: scale(1.1); }
+
+.open-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-weight: 900; font-size: .98rem; color: var(--cream);
+  padding: 11px 22px 10px; border: 1px solid rgba(248, 247, 244, .35); border-radius: 999px;
+  animation: fadeup .8s var(--ease) .9s backwards; transition: background .2s, color .2s, opacity .3s;
+}
+.open-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.open-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+@media (hover: hover) { .open-btn:hover { background: var(--cream); color: var(--navy); } }
+#intro.open .open-btn { opacity: 0; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-height: 700px) {
+  .folder { --w: min(270px, 74vw); }
+  .front .top .logo { width: 88px; }
+  .label .no b { font-size: 1.9rem; }
+  .label dl div { padding: 4px 12px; }
+  .front .motto { margin-top: 22px; font-size: .92rem; }
+  #intro { gap: 22px; }
+}
+
+/* entering: the page settles forward as the file opens */
+.page { transition: transform 1.2s cubic-bezier(.22, .61, .36, 1); }
+html:not(.entered) .page { transform: scale(.95); }
 
 /* ======================= links page ======================= */
 .page { position: relative; z-index: 1; max-width: 460px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 30px; }
@@ -231,35 +275,62 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 </head>
 <body>
 
-<div id="intro" role="dialog" aria-modal="true" aria-label="المدخل الرئيسي، المجتمع السعودي للإدارة الصحية">
-  <div class="transom" aria-hidden="true">
-    <span>المدخل الرئيسي</span>
-    <span class="sensor"><i></i></span>
-  </div>
-  <div class="doors" aria-hidden="true">
-    <div class="door l">
-      <div class="face">
-        <svg class="glare" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="-5" y1="6" x2="105" y2="40"/><line x1="-5" y1="7.4" x2="105" y2="41.4"/><line x1="-5" y1="8.8" x2="105" y2="42.8"/><line class="t" x1="-5" y1="11.5" x2="105" y2="45.5"/><line x1="-5" y1="72" x2="105" y2="106"/><line x1="-5" y1="73.4" x2="105" y2="107.4"/></svg>
-        <span class="sheen"></span>
-        <span class="logo mask"></span>
-        <span class="band"><i></i><i></i><i></i></span>
-        <p class="slogan">لأن هناك مريضًا ينتظرنا</p>
-        <p class="values">تواصل<b>·</b>قُد<b>·</b>غيّر</p>
+<div id="intro" role="dialog" aria-modal="true" aria-label="ملف المراجع رقم 050، المجتمع السعودي للإدارة الصحية">
+  <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <line x1="-5" y1="8" x2="105" y2="46"/><line x1="-5" y1="9.4" x2="105" y2="47.4"/><line x1="-5" y1="10.8" x2="105" y2="48.8"/>
+    <line class="t" x1="-5" y1="13.5" x2="105" y2="51.5"/>
+    <line x1="-5" y1="70" x2="105" y2="108"/><line x1="-5" y1="71.4" x2="105" y2="109.4"/>
+  </svg>
+
+  <div class="folder" id="folder" aria-hidden="true">
+    <div class="back"></div>
+    <span class="tab">SHAC · 050</span>
+    <div class="sheet">
+      <div class="s-head"><span class="logo mask"></span><b>ملف رقم <span>050</span></b></div>
+      <h3>محتويات الملف</h3>
+      <ol>
+        <li>الموقع الإلكتروني<span>01</span></li>
+        <li>LinkedIn<span>02</span></li>
+        <li>X<span>03</span></li>
+        <li>قروب الواتساب<span>04</span></li>
+        <li>الملف التعريفي<span>05</span></li>
+        <li>الاهتمام والمقترحات<span>06</span></li>
+        <li>البريد الإلكتروني<span>07</span></li>
+      </ol>
+      <div class="s-foot"><q>لأن هناك مريضًا ينتظرنا</q><span>تواصل · قُد · غيّر</span></div>
+    </div>
+    <div class="cover">
+      <div class="inside"></div>
+      <div class="front">
+        <span class="crease"></span>
+        <div class="top">
+          <span class="logo mask"></span>
+          <small>سجل المراجع<br>Patient record</small>
+        </div>
+        <div class="label">
+          <div class="no"><span>رقم الملف</span><b>050</b></div>
+          <dl>
+            <div><dt>المراجع</dt><dd>أنت</dd></div>
+            <div><dt>القسم</dt><dd>الإدارة الصحية</dd></div>
+            <div><dt>الفرع</dt><dd>جدة</dd></div>
+            <div><dt>تاريخ الفتح</dt><dd class="ltr" id="opened">—</dd></div>
+          </dl>
+          <svg class="stamp" viewBox="0 0 100 100">
+            <defs><path id="ring" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
+            <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <text font-size="8.6" letter-spacing="1.6"><textPath href="#ring">SAUDI HEALTH ADMINISTRATION · COMMUNITY ·</textPath></text>
+            <text x="50" y="50" font-size="15" text-anchor="middle" letter-spacing="1">SHAC</text>
+            <text x="50" y="63" font-size="8" text-anchor="middle" letter-spacing="1.5">2026</text>
+          </svg>
+        </div>
+        <p class="motto">لأن هناك مريضًا ينتظرنا</p>
+        <span class="codes"><i>0</i><i>5</i><i>0</i></span>
       </div>
     </div>
-    <div class="door r">
-      <div class="face">
-        <svg class="glare" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="-5" y1="6" x2="105" y2="40"/><line x1="-5" y1="7.4" x2="105" y2="41.4"/><line x1="-5" y1="8.8" x2="105" y2="42.8"/><line class="t" x1="-5" y1="11.5" x2="105" y2="45.5"/><line x1="-5" y1="72" x2="105" y2="106"/><line x1="-5" y1="73.4" x2="105" y2="107.4"/></svg>
-        <span class="sheen"></span>
-        <span class="logo mask"></span>
-        <span class="band"><i></i><i></i><i></i></span>
-        <p class="slogan">لأن هناك مريضًا ينتظرنا</p>
-        <p class="values">تواصل<b>·</b>قُد<b>·</b>غيّر</p>
-      </div>
-    </div>
   </div>
-  <span class="threshold" aria-hidden="true"></span>
-  <button class="prompt" id="enter" type="button">ادخل <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+
+  <button class="open-btn" id="enter" type="button">افتح الملف <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
 </div>
 
 <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -316,17 +387,33 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 <script>
 (function () {
   var intro = document.getElementById('intro'), done = false;
+  try {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    document.getElementById('opened').textContent = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  } catch (e) {}
+  var reduce = false;
+  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  // a small peek of the cover so it reads as something that opens
+  if (!reduce) {
+    setTimeout(function () { if (!done) intro.classList.add('peek'); }, 1500);
+    setTimeout(function () { intro.classList.remove('peek'); }, 2200);
+  }
+
   function enter() {
     if (done) return; done = true;
+    intro.classList.remove('peek');
     intro.classList.add('open');
-    document.documentElement.classList.add('entered');
-    setTimeout(function () { intro.classList.add('gone'); intro.setAttribute('aria-hidden', 'true'); }, 1650);
+    setTimeout(function () { intro.classList.add('zoom'); }, 1250);
+    setTimeout(function () {
+      document.documentElement.classList.add('entered');
+      intro.classList.add('gone');
+      intro.setAttribute('aria-hidden', 'true');
+    }, 1450);
   }
   intro.addEventListener('click', enter);
   addEventListener('keydown', function (e) { if (!done && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) enter(); });
-  var reduce = false;
-  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  setTimeout(function () { if (!reduce) enter(); }, 7000);
+  setTimeout(function () { if (!reduce) enter(); }, 8000);
 
   // how far the pulse travels down the line
   var ul = document.getElementById('links');
