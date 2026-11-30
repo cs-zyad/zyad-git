@@ -170,16 +170,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .label dt { color: var(--slate); }
 .label dd { margin: 0; font-weight: 900; }
 .label dd.ltr { direction: ltr; font-weight: 400; font-variant-numeric: tabular-nums; }
-.stamp { position: absolute; left: -2px; bottom: -84px; width: 82px; height: 82px; transform: rotate(-14deg); color: var(--teal); opacity: .88; mix-blend-mode: multiply; pointer-events: none; }
+.stamp { position: absolute; left: 22px; bottom: 12px; width: 80px; height: 80px; transform: rotate(-14deg); color: var(--teal); opacity: .88; mix-blend-mode: multiply; pointer-events: none; }
 .stamp text { font-family: var(--sans); font-weight: 900; fill: currentColor; }
-.front .motto { margin: 30px 0 0; padding-inline-end: 10px; font-family: var(--serif); font-weight: 900; font-size: 1.02rem; text-align: right; }
+.front .motto { margin: 30px 0 4px; padding-inline: 10px 100px; line-height: 1.35; font-family: var(--serif); font-weight: 900; font-size: 1.12rem; text-align: right; }
 .codes { position: absolute; left: -4px; top: 92px; display: grid; gap: 3px; } /* colour-coded record digits on the open edge */
 .codes i { display: grid; place-items: center; width: 24px; height: 30px; border-radius: 0 3px 3px 0; font-style: normal; font-weight: 900; font-size: .82rem; color: var(--navy); direction: ltr; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
 .codes i:nth-child(1), .codes i:nth-child(3) { background: var(--teal); color: #fff; }
 .codes i:nth-child(2) { background: var(--gold); }
 
 @media (hover: hover) { .folder:hover .cover { transform: rotateY(-9deg); } }
-#intro.peek .cover { transform: rotateY(-18deg); transition-duration: .6s; }
 #intro.open .cover { transform: rotateY(-172deg); }
 #intro.zoom .folder { transform: scale(1.1); }
 
@@ -201,8 +200,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .front .top .logo { width: 88px; }
   .label .no b { font-size: 1.9rem; }
   .label dl div { padding: 4px 12px; }
-  .front .motto { margin-top: 22px; font-size: .92rem; }
+  .front .motto { margin-top: 20px; font-size: .98rem; padding-inline: 10px 80px; }
+  .stamp { width: 64px; height: 64px; left: 18px; bottom: 8px; }
   #intro { gap: 22px; }
+  .sheet { padding: 24px 14px 12px; }
+  .sheet .s-head { padding-bottom: 7px; }
+  .sheet .s-head .logo { width: 52px; }
+  .sheet h3 { margin: 8px 0 4px; font-size: .68rem; }
+  .sheet ol { gap: 3px; font-size: .72rem; }
+  .sheet .s-foot { font-size: .62rem; padding-top: 7px; }
+  .sheet .s-foot q { font-size: .76rem; }
 }
 
 /* entering: the page settles forward as the file opens */
@@ -315,7 +322,10 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
             <div><dt>الفرع</dt><dd>جدة</dd></div>
             <div><dt>تاريخ الفتح</dt><dd class="ltr" id="opened">—</dd></div>
           </dl>
-          <svg class="stamp" viewBox="0 0 100 100">
+        </div>
+        <p class="motto">لأن هناك<br>مريضًا ينتظرنا</p>
+        <span class="codes"><i>0</i><i>5</i><i>0</i></span>
+        <svg class="stamp" viewBox="0 0 100 100">
             <defs><path id="ring" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
             <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.4"/>
             <circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
@@ -323,9 +333,6 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
             <text x="50" y="50" font-size="15" text-anchor="middle" letter-spacing="1">SHAC</text>
             <text x="50" y="63" font-size="8" text-anchor="middle" letter-spacing="1.5">2026</text>
           </svg>
-        </div>
-        <p class="motto">لأن هناك مريضًا ينتظرنا</p>
-        <span class="codes"><i>0</i><i>5</i><i>0</i></span>
       </div>
     </div>
   </div>
@@ -394,15 +401,9 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  // a small peek of the cover so it reads as something that opens
-  if (!reduce) {
-    setTimeout(function () { if (!done) intro.classList.add('peek'); }, 1500);
-    setTimeout(function () { intro.classList.remove('peek'); }, 2200);
-  }
 
   function enter() {
     if (done) return; done = true;
-    intro.classList.remove('peek');
     intro.classList.add('open');
     setTimeout(function () { intro.classList.add('zoom'); }, 1250);
     setTimeout(function () {
