@@ -92,73 +92,127 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .hairs line { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .hairs .t { stroke: var(--teal); opacity: .35; }
 
-/* ======================= intro: stethoscope ======================= */
+/* ======================= intro: patient file ======================= */
 #intro {
   position: fixed; inset: 0; z-index: 10; overflow: hidden;
   background: var(--navy); color: var(--cream);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding: max(40px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
-  transition: opacity .7s var(--ease), visibility 0s linear .7s;
-  -webkit-user-select: none; user-select: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+  padding: max(56px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  transition: opacity .6s var(--ease), visibility 0s linear .6s;
 }
 #intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 #intro .hairs { position: absolute; }
 #intro .hairs line { stroke: rgba(248, 247, 244, .07); }
 #intro .hairs .t { stroke: var(--teal); opacity: .5; }
 
-.in-head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.in-head .logo { width: 96px; color: var(--cream); opacity: 0; animation: fade .9s var(--ease) .1s forwards; }
-.in-head p { margin: 14px 0 0; font-family: var(--serif); font-weight: 900; font-size: clamp(1.3rem, 6vw, 1.7rem); line-height: 1.35; opacity: 0; animation: fade .9s var(--ease) .4s forwards; }
+.folder {
+  --w: min(318px, 82vw);
+  position: relative; width: var(--w); aspect-ratio: 3 / 4; perspective: 1800px;
+  cursor: pointer; z-index: 1;
+  animation: arrive 1s var(--ease) .1s backwards;
+  transition: transform 1s var(--ease-io);
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(40px) rotate(-2deg); } }
+.folder::after { content: ""; position: absolute; inset: 6% 4% -3%; background: rgba(0, 0, 0, .55); filter: blur(26px); z-index: -2; border-radius: 10px; }
 
-.scope { position: relative; z-index: 1; height: min(54vh, 470px); width: auto; aspect-ratio: 300 / 500; overflow: visible; }
-.scope .metal { fill: none; stroke: #c3c8cf; stroke-width: 5; stroke-linecap: round; }
-.scope .tube { fill: none; stroke: var(--teal); stroke-width: 9; stroke-linecap: round; }
-.scope .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s var(--ease-io) .5s forwards; }
-.scope .tube.draw { animation-delay: .9s; animation-duration: 1.4s; }
-.scope .tip { fill: #8f96a0; opacity: 0; animation: fade .6s var(--ease) .5s forwards; }
-.scope .yoke { fill: #c3c8cf; opacity: 0; animation: fade .5s var(--ease) 1.1s forwards; }
-.scope .stem { stroke: #c3c8cf; stroke-width: 8; stroke-linecap: round; opacity: 0; animation: fade .5s var(--ease) 2.1s forwards; }
-.scope .chest { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pop .8s var(--ease) 2.1s forwards; }
-.scope .chest .ring { fill: #122138; stroke: #c3c8cf; stroke-width: 7; }
-.scope .chest .dia { fill: var(--paper); }
-.scope .chest .groove { fill: none; stroke: rgba(10, 22, 40, .12); stroke-width: 1; }
-.scope .ripple { fill: none; stroke: var(--teal); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.scope .glint { fill: none; stroke: #e9fffc; stroke-width: 9; stroke-linecap: round; stroke-dasharray: .1 1.2; stroke-dashoffset: .1; opacity: 0; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes fade { to { opacity: 1; } }
-@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+/* back panel with its tab, and the chart sheet clipped inside */
+.back { position: absolute; inset: 0; border-radius: 3px 3px 6px 6px; background: linear-gradient(180deg, #d6cbb1, #cfc3a7); z-index: -1; }
+.tab { position: absolute; top: -26px; left: 22px; height: 28px; padding: 0 16px; border-radius: 8px 8px 0 0;
+  display: flex; align-items: center; background: #d6cbb1; color: var(--navy); font-size: .78rem; font-weight: 900; direction: ltr; letter-spacing: .04em; }
+.sheet {
+  position: absolute; inset: 16px 14px 14px 16px; background: var(--paper); color: var(--navy);
+  padding: 30px 20px 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.sheet::before, .sheet::after { /* two-prong chart fastener */
+  content: ""; position: absolute; top: 10px; width: 34px; height: 7px; border-radius: 4px;
+  background: linear-gradient(180deg, #c9ccd1, #9aa0a8); box-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+}
+.sheet::before { right: 30%; } .sheet::after { left: 30%; }
+.sheet .s-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1.5px solid var(--navy); }
+.sheet .s-head .logo { width: 64px; color: var(--navy); }
+.sheet .s-head b { font-weight: 900; font-size: .8rem; }
+.sheet .s-head b span { font-family: var(--serif); font-size: 1.1rem; direction: ltr; display: inline-block; margin-inline-start: 4px; }
+.sheet h3 { margin: 14px 0 6px; font-size: .74rem; font-weight: 400; color: var(--slate); }
+.sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .78rem; }
+.sheet li { display: flex; align-items: baseline; gap: 6px; }
+.sheet li::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted rgba(10, 22, 40, .3); }
+.sheet .s-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(10, 22, 40, .14); display: flex; justify-content: space-between; align-items: baseline; font-size: .7rem; color: var(--slate); }
+.sheet .s-foot q { quotes: none; font-family: var(--serif); font-weight: 900; font-size: .86rem; color: var(--navy); }
+.sheet li span { order: 3; direction: ltr; color: var(--slate); font-variant-numeric: tabular-nums; }
 
-/* idle: a gentle invitation ring around the chest piece */
-.scope .ripple.idle { animation: idle 2.2s var(--ease) 3s infinite; }
-@keyframes idle { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+/* the cover swings open on its spine (right edge, the way an Arabic file opens) */
+.cover { position: absolute; inset: 0; transform-origin: right center; transform-style: preserve-3d; transition: transform 1.05s cubic-bezier(.6, .04, .25, 1); }
+.cover > div { position: absolute; inset: 0; border-radius: 3px 3px 6px 6px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cover .inside { transform: rotateY(180deg); background: linear-gradient(90deg, #e3d9c2, #ddd2b8); }
+.cover .front {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .06), transparent 8%),
+    linear-gradient(180deg, #ece3cd, #e5dbc2);
+  color: var(--navy); padding: 24px 22px 20px 26px;
+  display: flex; flex-direction: column;
+}
+.front .crease { position: absolute; top: 0; bottom: 0; right: 14px; width: 1px; background: rgba(10, 22, 40, .12); box-shadow: 1px 0 0 rgba(255, 255, 255, .35); }
+.front .top { display: flex; justify-content: space-between; align-items: flex-start; padding-inline-end: 10px; }
+.front .top .logo { width: 104px; color: var(--navy); }
+.front .top small { font-size: .7rem; color: rgba(10, 22, 40, .6); line-height: 1.5; text-align: left; }
+.label {
+  position: relative; margin-top: auto; margin-inline-end: 10px;
+  background: #fdfcf8; border: 1px solid rgba(10, 22, 40, .18); border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(10, 22, 40, .06);
+}
+.label .no { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 8px; border-bottom: 1.5px solid var(--navy); }
+.label .no span { font-size: .78rem; font-weight: 900; }
+.label .no b { font-family: var(--serif); font-weight: 900; font-size: 2.3rem; line-height: 1; direction: ltr; }
+.label dl { margin: 0; }
+.label dl div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 14px; border-bottom: 1px solid rgba(10, 22, 40, .1); font-size: .78rem; }
+.label dl div:last-child { border-bottom: 0; }
+.label dt { color: var(--slate); }
+.label dd { margin: 0; font-weight: 900; }
+.label dd.ltr { direction: ltr; font-weight: 400; font-variant-numeric: tabular-nums; }
+.stamp { position: absolute; left: 22px; bottom: 12px; width: 80px; height: 80px; transform: rotate(-14deg); color: var(--teal); opacity: .88; mix-blend-mode: multiply; pointer-events: none; }
+.stamp text { font-family: var(--sans); font-weight: 900; fill: currentColor; }
+.front .motto { margin: 30px 0 4px; padding-inline: 10px 100px; line-height: 1.35; font-family: var(--serif); font-weight: 900; font-size: 1.12rem; text-align: right; }
+.codes { position: absolute; left: -4px; top: 92px; display: grid; gap: 3px; } /* colour-coded record digits on the open edge */
+.codes i { display: grid; place-items: center; width: 24px; height: 30px; border-radius: 0 3px 3px 0; font-style: normal; font-weight: 900; font-size: .82rem; color: var(--navy); direction: ltr; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.codes i:nth-child(1), .codes i:nth-child(3) { background: var(--teal); color: #fff; }
+.codes i:nth-child(2) { background: var(--gold); }
 
-/* listening: three heartbeats (lub-dub), each sent up the tube */
-#intro.beating .ripple.idle { animation: none; opacity: 0; }
-#intro.beating .chest { opacity: 1; animation: lubdub .85s ease-out 3; }
-#intro.beating .ripple.b1 { animation: ripple .85s var(--ease) 3; }
-#intro.beating .ripple.b2 { animation: ripple .85s var(--ease) .26s 3; }
-#intro.beating .glint { animation: glint .85s cubic-bezier(.3, .1, .3, 1) .05s 3; }
-#intro.beating .metal { stroke-dashoffset: 0; animation: shine .85s ease-out 3; }
-@keyframes lubdub { 0% { transform: scale(1); } 10% { transform: scale(1.07); } 22% { transform: scale(1); } 32% { transform: scale(1.045); } 46%, 100% { transform: scale(1); } }
-@keyframes ripple { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes glint { 0% { opacity: 1; stroke-dashoffset: .1; } 85% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -1.1; } }
-@keyframes shine { 0%, 45% { stroke: #c3c8cf; } 60% { stroke: #ffffff; } 100% { stroke: #c3c8cf; } }
+@media (hover: hover) { .folder:hover .cover { transform: rotateY(-9deg); } }
+#intro.open .cover { transform: rotateY(-172deg); }
+#intro.zoom .folder { transform: scale(1.1); }
 
-.hint { position: relative; z-index: 1; margin: 0; display: flex; align-items: center; gap: 10px; font-size: .9rem; color: rgba(248, 247, 244, .62); opacity: 0; animation: fade .8s var(--ease) 2.6s forwards; transition: opacity .3s; }
-.hint i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(0, 168, 150, .6); animation: dot 1.6s ease-out infinite; }
-@keyframes dot { 0% { box-shadow: 0 0 0 0 rgba(0, 168, 150, .6); } 100% { box-shadow: 0 0 0 8px rgba(0, 168, 150, 0); } }
-#intro.beating .hint { opacity: 0 !important; }
-.listen-btn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.listen-btn:focus-visible { position: relative; width: auto; height: auto; clip: auto; overflow: visible; all: unset; position: relative; z-index: 1; color: var(--cream); font-weight: 900; outline: 2px solid var(--teal); outline-offset: 4px; padding: 6px 14px; border-radius: 999px; }
+.open-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-weight: 900; font-size: .98rem; color: var(--cream);
+  padding: 11px 22px 10px; border: 1px solid rgba(248, 247, 244, .35); border-radius: 999px;
+  animation: fadeup .8s var(--ease) .9s backwards; transition: background .2s, color .2s, opacity .3s;
+}
+.open-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.open-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+@media (hover: hover) { .open-btn:hover { background: var(--cream); color: var(--navy); } }
+#intro.open .open-btn { opacity: 0; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px); } }
 
 @media (max-height: 700px) {
-  .scope { height: 50vh; }
-  .in-head .logo { width: 80px; }
-  .in-head p { margin-top: 10px; font-size: 1.2rem; }
-  #intro { gap: 12px; }
+  .folder { --w: min(270px, 74vw); }
+  .front .top .logo { width: 88px; }
+  .label .no b { font-size: 1.9rem; }
+  .label dl div { padding: 4px 12px; }
+  .front .motto { margin-top: 20px; font-size: .98rem; padding-inline: 10px 80px; }
+  .stamp { width: 64px; height: 64px; left: 18px; bottom: 8px; }
+  #intro { gap: 22px; }
+  .sheet { padding: 24px 14px 12px; }
+  .sheet .s-head { padding-bottom: 7px; }
+  .sheet .s-head .logo { width: 52px; }
+  .sheet h3 { margin: 8px 0 4px; font-size: .68rem; }
+  .sheet ol { gap: 3px; font-size: .72rem; }
+  .sheet .s-foot { font-size: .62rem; padding-top: 7px; }
+  .sheet .s-foot q { font-size: .76rem; }
 }
 
-/* entering: the page settles forward */
+/* entering: the page settles forward as the file opens */
 .page { transition: transform 1.2s cubic-bezier(.22, .61, .36, 1); }
 html:not(.entered) .page { transform: scale(.95); }
 
@@ -176,15 +230,15 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 .handle { margin-top: 14px; direction: ltr; font-size: .8rem; letter-spacing: .02em; color: var(--ink); border: 1px solid var(--border); padding: 3px 12px 2px; border-radius: 999px; }
 
 .links { position: relative; width: 100%; list-style: none; margin: 0; padding: 0 0 28px; display: flex; flex-direction: column; gap: 14px; }
-.links::before { /* the stethoscope tube running through the links */
-  content: ""; position: absolute; inset-block: -30px 0; left: 50%; width: 4px; margin-left: -2px; border-radius: 4px; background: var(--teal);
+.links::before { /* the line through the links */
+  content: ""; position: absolute; inset-block: -30px 0; left: 50%; width: 1.5px; margin-left: -.75px; background: var(--line);
 }
-.links::after { /* a heartbeat travelling up the tube, from the chest piece to the top */
-  content: ""; position: absolute; left: 50%; top: -30px; width: 4px; height: 46px; margin-left: -2px; border-radius: 4px;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .95) 50%, transparent);
-  animation: pulse 3.2s cubic-bezier(.4, 0, .6, 1) infinite; opacity: 0;
+.links::after { /* a pulse travelling down the line */
+  content: ""; position: absolute; left: 50%; top: -30px; width: 3px; height: 54px; margin-left: -1.5px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, var(--teal) 50%, transparent);
+  animation: pulse 3.6s var(--ease-io) infinite; opacity: 0;
 }
-@keyframes pulse { 0% { transform: translateY(var(--run, 560px)); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes pulse { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(var(--run, 560px)); opacity: 0; } }
 .links li { position: relative; z-index: 1; }
 
 
@@ -211,17 +265,10 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 .links a:active { background: var(--hover); color: var(--hover-ink); border-color: var(--hover); transform: scale(.98); }
 .links a:active .disc { background: var(--teal); color: var(--navy); }
 
-.end { display: flex; flex-direction: column; align-items: center; gap: 24px; margin-top: -16px; }
-.chest-piece { /* the stethoscope's chest piece where the tube ends */
-  position: relative; width: 64px; height: 64px; border-radius: 50%; box-sizing: border-box;
-  background: var(--navy-raised); border: 4px solid #c3c8cf; display: grid; place-items: center;
-  box-shadow: 0 6px 16px -8px rgba(10, 22, 40, .5);
-}
-.chest-piece::before { content: ""; position: absolute; top: -15px; left: 50%; width: 7px; height: 12px; margin-left: -3.5px; border-radius: 2px; background: #c3c8cf; }
-.chest-piece::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--teal); opacity: 0; animation: beat-ring 3.2s var(--ease) infinite; }
-@keyframes beat-ring { 0% { opacity: .8; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.45); } }
-.chest-piece i { width: 44px; height: 44px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; box-shadow: inset 0 0 0 5px rgba(10, 22, 40, .06); }
-.chest-piece .mark { width: 30px; color: var(--navy); }
+.end { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: -30px; }
+.stripes { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stripes i { display: block; width: 48px; height: 1.5px; background: var(--line); }
+.stripes i:nth-child(2) { width: 40px; opacity: .6; } .stripes i:nth-child(3) { width: 32px; opacity: .35; }
 .foot { margin: 0; text-align: center; display: grid; gap: 2px; }
 .foot q { font-family: var(--serif); font-weight: 900; font-size: 1.12rem; quotes: none; }
 .foot span { font-size: .85rem; color: var(--muted); }
@@ -229,46 +276,68 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
-  .links::after, .chest-piece::after { display: none; }
+  .links::after { display: none; }
 }
 </style>
 </head>
 <body>
 
-<div id="intro" role="dialog" aria-modal="true" aria-label="المجتمع السعودي للإدارة الصحية">
+<div id="intro" role="dialog" aria-modal="true" aria-label="ملف المراجع رقم 050، المجتمع السعودي للإدارة الصحية">
   <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
     <line x1="-5" y1="8" x2="105" y2="46"/><line x1="-5" y1="9.4" x2="105" y2="47.4"/><line x1="-5" y1="10.8" x2="105" y2="48.8"/>
     <line class="t" x1="-5" y1="13.5" x2="105" y2="51.5"/>
     <line x1="-5" y1="70" x2="105" y2="108"/><line x1="-5" y1="71.4" x2="105" y2="109.4"/>
   </svg>
 
-  <div class="in-head">
-    <span class="logo mask" role="img" aria-label="SHAC"></span>
-    <p>لأن هناك مريضًا ينتظرنا</p>
+  <div class="folder" id="folder" aria-hidden="true">
+    <div class="back"></div>
+    <span class="tab">SHAC · 050</span>
+    <div class="sheet">
+      <div class="s-head"><span class="logo mask"></span><b>ملف رقم <span>050</span></b></div>
+      <h3>محتويات الملف</h3>
+      <ol>
+        <li>الموقع الإلكتروني<span>01</span></li>
+        <li>LinkedIn<span>02</span></li>
+        <li>X<span>03</span></li>
+        <li>قروب الواتساب<span>04</span></li>
+        <li>الملف التعريفي<span>05</span></li>
+        <li>الاهتمام والمقترحات<span>06</span></li>
+        <li>البريد الإلكتروني<span>07</span></li>
+      </ol>
+      <div class="s-foot"><q>لأن هناك مريضًا ينتظرنا</q><span>تواصل · قُد · غيّر</span></div>
+    </div>
+    <div class="cover">
+      <div class="inside"></div>
+      <div class="front">
+        <span class="crease"></span>
+        <div class="top">
+          <span class="logo mask"></span>
+          <small>سجل المراجع<br>Patient record</small>
+        </div>
+        <div class="label">
+          <div class="no"><span>رقم الملف</span><b>050</b></div>
+          <dl>
+            <div><dt>المراجع</dt><dd>أنت</dd></div>
+            <div><dt>القسم</dt><dd>الإدارة الصحية</dd></div>
+            <div><dt>الفرع</dt><dd>جدة</dd></div>
+            <div><dt>تاريخ الفتح</dt><dd class="ltr" id="opened">—</dd></div>
+          </dl>
+        </div>
+        <p class="motto">لأن هناك<br>مريضًا ينتظرنا</p>
+        <span class="codes"><i>0</i><i>5</i><i>0</i></span>
+        <svg class="stamp" viewBox="0 0 100 100">
+            <defs><path id="ring" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
+            <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="50" cy="50" r="29" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <text font-size="8.6" letter-spacing="1.6"><textPath href="#ring">SAUDI HEALTH ADMINISTRATION · COMMUNITY ·</textPath></text>
+            <text x="50" y="50" font-size="15" text-anchor="middle" letter-spacing="1">SHAC</text>
+            <text x="50" y="63" font-size="8" text-anchor="middle" letter-spacing="1.5">2026</text>
+          </svg>
+      </div>
+    </div>
   </div>
 
-  <svg class="scope" viewBox="0 0 300 500" aria-hidden="true">
-    <circle class="tip" cx="104" cy="22" r="10"/>
-    <circle class="tip" cx="196" cy="22" r="10"/>
-    <path class="metal draw" pathLength="1" d="M106 32 C 94 84, 98 132, 150 152"/>
-    <path class="metal draw" pathLength="1" d="M194 32 C 206 84, 202 132, 150 152"/>
-    <circle class="yoke" cx="150" cy="153" r="7"/>
-    <path class="tube draw" pathLength="1" d="M150 160 C 150 214, 88 226, 92 284 C 96 340, 150 332, 150 372"/>
-    <path class="glint" pathLength="1" d="M150 372 C 150 332, 96 340, 92 284 C 88 226, 150 214, 150 160"/>
-    <line class="stem" x1="150" y1="374" x2="150" y2="386"/>
-    <circle class="ripple idle" cx="150" cy="438" r="50"/>
-    <circle class="ripple b1" cx="150" cy="438" r="50"/>
-    <circle class="ripple b2" cx="150" cy="438" r="50"/>
-    <g class="chest" id="chest">
-      <circle class="ring" cx="150" cy="438" r="50"/>
-      <circle class="dia" cx="150" cy="438" r="37"/>
-      <circle class="groove" cx="150" cy="438" r="31"/>
-      <image href="assets/mark.png" x="124" y="425.3" width="52" height="25.4"/>
-    </g>
-  </svg>
-
-  <p class="hint"><i></i>اضغط على السماعة لتسمع النبض</p>
-  <button class="listen-btn" id="enter" type="button">ادخل إلى حسابات المجتمع</button>
+  <button class="open-btn" id="enter" type="button">افتح الملف <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
 </div>
 
 <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -317,57 +386,37 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
   </ul>
 
   <div class="end">
-    <div class="chest-piece" aria-hidden="true"><i><span class="mark mask"></span></i></div>
+    <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="foot"><q>لأن هناك مريضًا ينتظرنا</q><span>تواصل<b>·</b>قُد<b>·</b>غيّر</span></p>
   </div>
 </main>
 
 <script>
 (function () {
-  var intro = document.getElementById('intro'), started = false, BEAT = 850;
+  var intro = document.getElementById('intro'), done = false;
+  try {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    document.getElementById('opened').textContent = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  } catch (e) {}
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  // a soft synthesized heartbeat (lub-dub); only plays after a tap, as browsers require
-  var ctx = null;
-  function thump(t, f, g) {
-    [[f, g], [f * 2, g * .3]].forEach(function (h) {
-      var o = ctx.createOscillator(), v = ctx.createGain(), lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass'; lp.frequency.value = 320;
-      o.type = 'sine'; o.frequency.setValueAtTime(h[0], t); o.frequency.exponentialRampToValueAtTime(h[0] * .55, t + .14);
-      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(h[1], t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + .2);
-      o.connect(lp); lp.connect(v); v.connect(ctx.destination); o.start(t); o.stop(t + .22);
-    });
-  }
-  function heartbeat(withSound) {
-    if (withSound) {
-      try {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.resume) ctx.resume();
-        var t0 = ctx.currentTime + .03;
-        for (var i = 0; i < 3; i++) { thump(t0 + i * BEAT / 1000, 90, .9); thump(t0 + i * BEAT / 1000 + .26, 105, .6); }
-      } catch (e) {}
-    }
-    try { if (navigator.vibrate) navigator.vibrate([45, 210, 30, 565, 45, 210, 30, 565, 45, 210, 30]); } catch (e) {}
-  }
 
-  function listen(withSound) {
-    if (started) return; started = true;
-    intro.classList.add('beating');
-    heartbeat(withSound);
-    setTimeout(enter, reduce ? 200 : BEAT * 3 + 150);
-  }
   function enter() {
-    document.documentElement.classList.add('entered');
-    intro.classList.add('gone');
-    intro.setAttribute('aria-hidden', 'true');
+    if (done) return; done = true;
+    intro.classList.add('open');
+    setTimeout(function () { intro.classList.add('zoom'); }, 1250);
+    setTimeout(function () {
+      document.documentElement.classList.add('entered');
+      intro.classList.add('gone');
+      intro.setAttribute('aria-hidden', 'true');
+    }, 1450);
   }
-  intro.addEventListener('click', function () { listen(true); });
-  document.getElementById('enter').addEventListener('click', function (e) { e.stopPropagation(); listen(true); });
-  addEventListener('keydown', function (e) { if (!started && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) listen(true); });
-  setTimeout(function () { listen(false); }, 9000);
+  intro.addEventListener('click', enter);
+  addEventListener('keydown', function (e) { if (!done && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) enter(); });
+  setTimeout(function () { if (!reduce) enter(); }, 8000);
 
-  // how far the heartbeat travels along the tube
+  // how far the pulse travels down the line
   var ul = document.getElementById('links');
   function run() { ul.style.setProperty('--run', (ul.offsetHeight + 30) + 'px'); }
   run(); addEventListener('resize', run);
