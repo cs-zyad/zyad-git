@@ -320,7 +320,7 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
             <div><dt>المراجع</dt><dd>أنت</dd></div>
             <div><dt>القسم</dt><dd>الإدارة الصحية</dd></div>
             <div><dt>الفرع</dt><dd>جدة</dd></div>
-            <div><dt>تاريخ الفتح</dt><dd class="ltr" id="opened">—</dd></div>
+            <div><dt>تاريخ الفتح</dt><dd class="ltr">06/05/2026</dd></div>
           </dl>
         </div>
         <p class="motto">لأن هناك<br>مريضًا ينتظرنا</p>
@@ -394,10 +394,6 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 <script>
 (function () {
   var intro = document.getElementById('intro'), done = false;
-  try {
-    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-    document.getElementById('opened').textContent = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
-  } catch (e) {}
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
