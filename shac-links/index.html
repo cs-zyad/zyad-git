@@ -18,9 +18,8 @@
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/fonts/thmanyah-sans-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/thmanyah-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/thmanyah-serif-900.woff2" as="font" type="font/woff2" crossorigin>
-<noscript><style>#intro { display: none !important; }</style></noscript>
+<noscript><style>#intro { display: none !important; } .page { transform: none !important; }</style></noscript>
 <style>
 @font-face { font-family: "Thmanyah Sans"; font-weight: 100 599; font-display: swap; src: url("assets/fonts/thmanyah-sans-400.woff2") format("woff2"); }
 @font-face { font-family: "Thmanyah Sans"; font-weight: 600 1000; font-display: swap; src: url("assets/fonts/thmanyah-sans-900.woff2") format("woff2"); }
@@ -92,99 +91,79 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .hairs line { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .hairs .t { stroke: var(--teal); opacity: .35; }
 
-/* ======================= intro: queue ticket ======================= */
-#intro {
-  position: fixed; inset: 0; z-index: 10;
-  background: var(--navy); color: var(--cream);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 24px 20px; overflow: hidden;
-  transition: opacity .6s var(--ease) .1s, visibility 0s linear .7s;
-}
-#intro.gone { opacity: 0; visibility: hidden; }
-#intro .hairs { position: absolute; }
-#intro .hairs line { stroke: rgba(248, 247, 244, .07); }
-#intro .hairs .t { stroke: var(--teal); opacity: .5; }
+/* ======================= intro: automatic glass doors ======================= */
+#intro { position: fixed; inset: 0; z-index: 10; color: var(--cream); cursor: pointer; overflow: hidden; }
+#intro.gone { visibility: hidden; pointer-events: none; }
 
-.unit { position: relative; z-index: 2; width: min(340px, 100%); }
-.display {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 14px 18px; border-radius: 12px 12px 0 0;
-  background: var(--navy-raised); border: 1px solid rgba(248, 247, 244, .08); border-bottom: 0;
+.transom {
+  position: absolute; inset: 0 0 auto 0; z-index: 3;
+  height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 22px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--navy); border-bottom: 1px solid rgba(248, 247, 244, .1);
+  font-size: .82rem; color: rgba(248, 247, 244, .6);
+  transition: transform .9s var(--ease-io) .35s;
 }
-.display .lbl { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: rgba(248, 247, 244, .62); transition: color .3s; }
-.display .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(248, 247, 244, .3); transition: background .3s; }
-.display .roll { height: 1.9rem; overflow: hidden; direction: ltr; font-family: var(--serif); font-weight: 900; font-size: 1.7rem; line-height: 1.9rem; }
-.display .roll span { display: block; transition: transform .6s var(--ease-io); }
-#intro.called .display .roll span { transform: translateY(-100%); }
-#intro.called .display .lbl { color: var(--teal); }
-#intro.called .display .dot { background: var(--teal); animation: ping 1s var(--ease) 2; }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(0, 168, 150, .7); } 100% { box-shadow: 0 0 0 10px rgba(0, 168, 150, 0); } }
-.slot {
-  height: 14px; border-radius: 0 0 12px 12px; position: relative;
-  background: var(--navy-raised); border: 1px solid rgba(248, 247, 244, .08); border-top: 0;
-}
-.slot::after { content: ""; position: absolute; inset: 4px 14px auto; height: 3px; border-radius: 3px; background: #03080f; box-shadow: 0 1px 0 rgba(248, 247, 244, .06); }
+.transom .sensor { display: flex; align-items: center; gap: 8px; direction: ltr; }
+.transom .sensor i { width: 7px; height: 7px; border-radius: 50%; background: #e05a4a; box-shadow: 0 0 0 3px rgba(224, 90, 74, .18); animation: idle 2.4s ease-in-out infinite; }
+@keyframes idle { 50% { opacity: .35; } }
+#intro.open .transom { transform: translateY(-101%); }
+#intro.open .transom .sensor i { background: var(--teal); box-shadow: 0 0 0 3px rgba(0, 168, 150, .25); animation: none; }
 
-.feed { position: relative; z-index: 1; width: min(308px, calc(100% - 32px)); margin-top: -7px; clip-path: inset(0 -60px -120vh -60px); }
-.tk {
-  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer;
-  font-family: var(--sans); color: var(--navy); text-align: center;
-  background: var(--paper);
-  padding: 30px 26px 30px;
-  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
-          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
-  animation: print 1.6s var(--ease-io) .3s backwards;
-  transition: transform .8s var(--ease-io);
+.doors { position: absolute; inset: calc(64px + env(safe-area-inset-top)) 0 0 0; display: flex; direction: ltr; }
+.door {
+  position: relative; width: 50%; height: 100%; overflow: hidden;
+  background: rgba(10, 22, 40, .93);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+  transition: transform 1.25s cubic-bezier(.65, 0, .35, 1) .3s;
 }
-.feed::before { /* soft paper shadow that is not clipped by the torn-edge mask */
-  content: ""; position: absolute; inset: 10px 6px 0; background: rgba(0, 0, 0, .35); filter: blur(18px); z-index: -1;
-  animation: print 1.6s var(--ease-io) .3s backwards; transition: transform .8s var(--ease-io);
+.door.l { border-right: 1px solid rgba(0, 0, 0, .55); }
+.door.r { border-left: 1px solid rgba(0, 0, 0, .55); }
+.door::before { /* aluminium frame + rubber seal on the meeting edge */
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border: 1px solid rgba(248, 247, 244, .1);
 }
-@keyframes print { from { transform: translateY(-101%); } }
-#intro.leave .tk, #intro.leave .feed::before { transform: translateY(110vh); }
-.tk:focus-visible { outline: none; }
-.tk:focus-visible .cta { outline: 2px solid var(--teal); outline-offset: 3px; }
+.door.l::after, .door.r::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; z-index: 2; background: linear-gradient(90deg, rgba(248, 247, 244, .07), rgba(0, 0, 0, .25)); }
+.door.l::after { right: 0; } .door.r::after { left: 0; transform: scaleX(-1); }
+#intro.open .door.l { transform: translateX(-101%); }
+#intro.open .door.r { transform: translateX(101%); }
 
-.tk .logo { width: 116px; margin: 0 auto; color: var(--navy); }
-.tk .kind { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; font-size: .78rem; color: var(--slate); }
-.tk .kind b { font-weight: 900; color: var(--navy); font-size: .86rem; }
-.tk .rule { display: block; height: 1px; background: rgba(10, 22, 40, .14); margin: 10px 0 0; }
-.tk .yours { display: block; margin-top: 18px; font-size: .82rem; color: var(--slate); }
-.tk .num { display: block; direction: ltr; font-family: var(--serif); font-weight: 900; font-size: 5.6rem; line-height: 1; margin-top: 2px; letter-spacing: -.01em; }
-.tk dl { margin: 18px 0 0; display: grid; gap: 7px; font-size: .86rem; }
-.tk dl div { display: flex; align-items: baseline; gap: 8px; }
-.tk dt { color: var(--slate); }
-.tk dl div::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted rgba(10, 22, 40, .28); transform: translateY(-4px); }
-.tk dd { order: 3; margin: 0; font-weight: 900; }
-.tk dd.ltr { direction: ltr; font-weight: 400; font-variant-numeric: tabular-nums; }
-.tk .quote { display: block; margin-top: 22px; font-family: var(--serif); font-weight: 900; font-size: 1.32rem; line-height: 1.45; }
-.tk .perf { display: block; border-top: 1.5px dashed rgba(10, 22, 40, .22); margin: 20px -26px 0; }
-.tk .stub { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
-.tk .bars { display: flex; align-items: stretch; gap: 1.6px; height: 34px; direction: ltr; }
-.tk .bars i { display: block; background: var(--navy); }
-.tk .cta {
-  display: inline-flex; align-items: center; gap: 8px; flex: none;
-  background: var(--navy); color: var(--cream); border-radius: 3px;
-  font-weight: 900; font-size: .95rem; padding: 10px 16px;
-  transition: background .2s, color .2s;
-}
-.tk .cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .tk:hover .cta { background: var(--teal); color: var(--navy); } }
-#intro.called .tk .cta { background: var(--teal); color: var(--navy); }
-.hint { position: relative; z-index: 2; margin: 22px 0 0; font-size: .8rem; color: rgba(248, 247, 244, .45); opacity: 0; animation: fade .8s var(--ease) 2s forwards; }
-@keyframes fade { to { opacity: 1; } }
+/* each door carries its half of one shared face, so the logo splits at the seam */
+.face { position: absolute; top: 0; bottom: 0; width: 200%; direction: rtl; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.door.l .face { left: 0; } .door.r .face { right: 0; }
+.face .glare { position: absolute; inset: 0; width: 100%; height: 100%; }
+.face .glare line { stroke: rgba(248, 247, 244, .06); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.face .glare .t { stroke: var(--teal); opacity: .45; }
+.face .sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(248, 247, 244, .045) 34%, transparent 46%, transparent 62%, rgba(248, 247, 244, .03) 70%, transparent 78%); }
+.face .logo { position: relative; width: min(52vw, 220px); color: var(--cream); margin-top: -8vh; }
+.face .band { position: relative; width: calc(100% - 48px); display: grid; gap: 6px; margin-top: clamp(36px, 7vh, 64px); }
+.face .band i { display: block; height: 1px; background: rgba(248, 247, 244, .3); }
+.face .band i:nth-child(2) { opacity: .7; } .face .band i:nth-child(3) { opacity: .45; }
+.face .slogan { position: relative; margin: 18px 0 0; font-family: var(--serif); font-weight: 900; font-size: clamp(1.25rem, 5.6vw, 1.7rem); line-height: 1.4; }
+.face .values { position: relative; margin: 6px 0 0; font-size: .85rem; color: rgba(248, 247, 244, .55); }
+.face .values b { font-weight: 400; color: var(--teal); padding-inline: .35em; }
 
-@media (max-height: 720px) {
-  .tk { padding: 22px 22px 24px; }
-  .tk .logo { width: 96px; }
-  .tk .kind { margin-top: 14px; }
-  .tk .num { font-size: 4.4rem; }
-  .tk dl { margin-top: 12px; gap: 4px; }
-  .tk .quote { margin-top: 14px; font-size: 1.15rem; }
-  .tk .perf { margin: 14px -22px 0; }
-  .tk .stub { margin-top: 14px; }
-  .hint { display: none; }
+.prompt {
+  all: unset; z-index: 4; position: absolute; left: 50%; bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); transform: translateX(-50%);
+  box-sizing: border-box; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--cream); color: var(--navy); border-radius: 999px;
+  padding: 13px 26px 12px; font-family: var(--sans); font-weight: 900; font-size: 1rem;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+  transition: opacity .3s, transform .3s var(--ease);
 }
+.prompt svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.prompt::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid rgba(248, 247, 244, .55); animation: ring 2.4s var(--ease) 1s infinite; pointer-events: none; }
+@keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.18, 1.55); opacity: 0; } }
+.prompt:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+@media (hover: hover) { .prompt:hover { background: var(--teal); } }
+#intro.open .prompt { opacity: 0; transform: translateX(-50%) translateY(8px); }
+.threshold { position: absolute; z-index: 3; inset: auto 0 0 0; height: 4px; background: linear-gradient(180deg, rgba(248, 247, 244, .12), rgba(248, 247, 244, .03)); transition: opacity .4s .3s; }
+#intro.open .threshold { opacity: 0; }
+
+/* walking in: the page settles forward as the doors part */
+.page { transition: transform 1.4s cubic-bezier(.22, .61, .36, 1) .35s; }
+html:not(.entered) .page { transform: scale(.94); }
+html.no-intro .page { transform: none; }
 
 /* ======================= links page ======================= */
 .page { position: relative; z-index: 1; max-width: 460px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 30px; }
@@ -210,12 +189,7 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 }
 @keyframes pulse { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(var(--run, 560px)); opacity: 0; } }
 .links li { position: relative; z-index: 1; }
-.entered .links li, .entered .head, .entered .end { animation: rise .7s var(--ease) backwards; }
-.entered .links li:nth-child(1) { animation-delay: .1s } .entered .links li:nth-child(2) { animation-delay: .15s }
-.entered .links li:nth-child(3) { animation-delay: .2s } .entered .links li:nth-child(4) { animation-delay: .25s }
-.entered .links li:nth-child(5) { animation-delay: .3s } .entered .links li:nth-child(6) { animation-delay: .35s }
-.entered .links li:nth-child(7) { animation-delay: .4s } .entered .end { animation-delay: .45s }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
 
 .links a {
   display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 8px;
@@ -257,43 +231,35 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 </head>
 <body>
 
-<div id="intro" role="dialog" aria-modal="true" aria-label="تذكرة انتظار المجتمع السعودي للإدارة الصحية">
-  <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-    <line x1="-5" y1="8" x2="105" y2="46"/><line x1="-5" y1="9.4" x2="105" y2="47.4"/><line x1="-5" y1="10.8" x2="105" y2="48.8"/>
-    <line class="t" x1="-5" y1="13.5" x2="105" y2="51.5"/>
-    <line x1="-5" y1="70" x2="105" y2="108"/><line x1="-5" y1="71.4" x2="105" y2="109.4"/>
-  </svg>
-
-  <div class="unit" aria-hidden="true">
-    <div class="display">
-      <span class="lbl"><span class="dot"></span><span id="lbl">الرقم الحالي</span></span>
-      <span class="roll"><span>049</span><span>050</span></span>
+<div id="intro" role="dialog" aria-modal="true" aria-label="المدخل الرئيسي، المجتمع السعودي للإدارة الصحية">
+  <div class="transom" aria-hidden="true">
+    <span>المدخل الرئيسي</span>
+    <span class="sensor"><i></i></span>
+  </div>
+  <div class="doors" aria-hidden="true">
+    <div class="door l">
+      <div class="face">
+        <svg class="glare" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="-5" y1="6" x2="105" y2="40"/><line x1="-5" y1="7.4" x2="105" y2="41.4"/><line x1="-5" y1="8.8" x2="105" y2="42.8"/><line class="t" x1="-5" y1="11.5" x2="105" y2="45.5"/><line x1="-5" y1="72" x2="105" y2="106"/><line x1="-5" y1="73.4" x2="105" y2="107.4"/></svg>
+        <span class="sheen"></span>
+        <span class="logo mask"></span>
+        <span class="band"><i></i><i></i><i></i></span>
+        <p class="slogan">لأن هناك مريضًا ينتظرنا</p>
+        <p class="values">تواصل<b>·</b>قُد<b>·</b>غيّر</p>
+      </div>
     </div>
-    <div class="slot"></div>
+    <div class="door r">
+      <div class="face">
+        <svg class="glare" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="-5" y1="6" x2="105" y2="40"/><line x1="-5" y1="7.4" x2="105" y2="41.4"/><line x1="-5" y1="8.8" x2="105" y2="42.8"/><line class="t" x1="-5" y1="11.5" x2="105" y2="45.5"/><line x1="-5" y1="72" x2="105" y2="106"/><line x1="-5" y1="73.4" x2="105" y2="107.4"/></svg>
+        <span class="sheen"></span>
+        <span class="logo mask"></span>
+        <span class="band"><i></i><i></i><i></i></span>
+        <p class="slogan">لأن هناك مريضًا ينتظرنا</p>
+        <p class="values">تواصل<b>·</b>قُد<b>·</b>غيّر</p>
+      </div>
+    </div>
   </div>
-
-  <div class="feed">
-    <button class="tk" id="tk" type="button" aria-label="تذكرة انتظار رقم 050. اضغط للدخول إلى حسابات المجتمع السعودي للإدارة الصحية">
-      <span class="logo mask" aria-hidden="true"></span>
-      <span class="kind"><b>تذكرة انتظار</b><span id="date">—</span></span>
-      <span class="rule"></span>
-      <span class="yours">رقمك</span>
-      <span class="num">050</span>
-      <dl>
-        <div><dt>القسم</dt><dd>الإدارة الصحية</dd></div>
-        <div><dt>الفرع</dt><dd>جدة</dd></div>
-        <div><dt>قبلك</dt><dd>لا أحد</dd></div>
-        <div><dt>الوقت</dt><dd class="ltr" id="time">—</dd></div>
-      </dl>
-      <span class="quote">لأن هناك مريضًا ينتظرنا</span>
-      <span class="perf"></span>
-      <span class="stub">
-        <span class="cta">احجز دورك <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
-        <span class="bars" id="bars" aria-hidden="true"></span>
-      </span>
-    </button>
-  </div>
-  <p class="hint">اضغط على التذكرة للدخول</p>
+  <span class="threshold" aria-hidden="true"></span>
+  <button class="prompt" id="enter" type="button">ادخل <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
 </div>
 
 <svg class="hairs" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -349,33 +315,18 @@ h1 { margin: 26px 0 0; font-weight: 900; font-size: 1.5rem; line-height: 1.35; t
 
 <script>
 (function () {
-  var intro = document.getElementById('intro'), tk = document.getElementById('tk');
-
-  // ticket details: today's date and time, and a barcode
-  try {
-    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-    document.getElementById('date').textContent = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
-    document.getElementById('time').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
-  } catch (e) {}
-  var bars = document.getElementById('bars'), w = [1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2, 1, 2, 1, 3, 1, 1, 2, 1, 1, 2, 3, 1, 2];
-  for (var i = 0; i < w.length; i++) { var b = document.createElement('i'); b.style.width = w[i] + 'px'; if (i % 2) b.style.background = 'transparent'; bars.appendChild(b); }
-
-  var done = false;
-  function call() {
+  var intro = document.getElementById('intro'), done = false;
+  function enter() {
     if (done) return; done = true;
-    intro.classList.add('called');
-    document.getElementById('lbl').textContent = 'حان دورك';
-    setTimeout(function () { intro.classList.add('leave'); }, 1000);
-    setTimeout(function () {
-      document.documentElement.classList.add('entered');
-      intro.classList.add('gone');
-      intro.setAttribute('aria-hidden', 'true');
-    }, 1500);
+    intro.classList.add('open');
+    document.documentElement.classList.add('entered');
+    setTimeout(function () { intro.classList.add('gone'); intro.setAttribute('aria-hidden', 'true'); }, 1650);
   }
-  tk.addEventListener('click', call);
+  intro.addEventListener('click', enter);
+  addEventListener('keydown', function (e) { if (!done && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) enter(); });
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  setTimeout(function () { if (!reduce) call(); }, 9000);
+  setTimeout(function () { if (!reduce) enter(); }, 7000);
 
   // how far the pulse travels down the line
   var ul = document.getElementById('links');
